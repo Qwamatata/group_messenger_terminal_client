@@ -1,10 +1,19 @@
 import socket
 import threading
 import IlyasMessageProtocol
+from sys import argv as a
+
+
+if len(a) == 1:
+    SERVER_PORT = 8652
+    SERVER_HOST = '127.0.0.1'
+else:
+    SERVER_PORT = 8652
+    SERVER_HOST = '62.60.178.229'
 
 socket_client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-socket_client.connect(('62.60.178.229', 8652))
+socket_client.connect((SERVER_HOST, SERVER_PORT))
 
 print('connected')
 logged_status = None
@@ -50,10 +59,13 @@ def send_message():
 def get_message():
     global exit_condition
     while exit_condition:
-        string = IlyasMessageProtocol.receive(socket_client)[1]
-        if string == 200:
+        string_and_type = IlyasMessageProtocol.receive(socket_client)
+        if string_and_type[1] == 200:
             exit_condition = False
-        print(string)
+        elif string_and_type[0] == 'JSN':
+            print(string_and_type[1])
+        else:
+            print(string_and_type[1])
 
 
 thread_send_m = threading.Thread(target=send_message)
@@ -63,5 +75,4 @@ thread_send_m.start()
 thread_get_m.start()
 thread_get_m.join()
 thread_send_m.join()
-
 socket_client.close()
